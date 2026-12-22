@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCDEQ PermitCheck AI — Environmental Permit Completeness Workbench</title>
+  <meta name="description" content="Interactive AI-assisted environmental permit completeness review workbench prototype for North Carolina Department of Environmental Quality (RFP 16-101389-000, Use Case 1)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23143A2B'/%3E%3Cpath d='M7 18.5C7 13.5 10.5 8.5 18.5 7.5C17.5 14 14 18.5 7 18.5Z' stroke='%236EE7B7' stroke-width='1.8' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main workbench</a>
+
+  <div class="trust-bar" role="region" aria-label="Security and data privacy boundary">
+    <div class="trust-bar-inner">
+      <div class="trust-items">
+        <span class="trust-pill">
+          <span class="dot-live" aria-hidden="true"></span>
+          State-Hosted Boundary (US-Gov Cloud)
+        </span>
+        <span class="trust-sep" aria-hidden="true">|</span>
+        <span class="trust-item">Zero Model Training on PII / CBI</span>
+        <span class="trust-sep" aria-hidden="true">|</span>
+        <span class="trust-item">NCID / SAML 2.0 SSO</span>
+        <span class="trust-sep" aria-hidden="true">|</span>
+        <span class="trust-item">NIST AI RMF 1.0 Audited</span>
+      </div>
+      <button type="button" class="trust-btn" id="open-privacy-modal">
+        Inspect Privacy &amp; AI Governance
+      </button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <rect width="26" height="26" rx="6" fill="#143A2B"/>
+            <path d="M7 18.5C7 13.5 10.5 8.5 18.5 7.5C17.5 14 14 18.5 7 18.5Z" stroke="#6EE7B7" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M7 18.5L13.5 12" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-eyebrow">NCDEQ · RFP 16-101389-000 · USE CASE 1 PROTOTYPE</div>
+          <h1 class="brand-title">PermitCheck AI Workbench</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Workspace mode">
+        <button type="button" class="mode-btn active" data-mode="staff" aria-pressed="true">
+          Staff First-Review
+        </button>
+        <button type="button" class="mode-btn" data-mode="applicant" aria-pressed="false">
+          Applicant Pre-Submission
+        </button>
+        <button type="button" class="mode-btn" data-mode="rules" aria-pressed="false">
+          15A NCAC Rule Studio
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell">
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+
+    <section class="kpi-strip" aria-label="Pilot performance telemetry">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Pilot Queue</div>
+        <div class="kpi-value" id="kpi-queue">3 Applications</div>
+        <div class="kpi-sub">DEMLR · DAQ · Stormwater / Air / E&amp;SC</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Admin Check Recall</div>
+        <div class="kpi-value mono">98.4%</div>
+        <div class="kpi-sub">Target &ge; 95% vs. staff baseline</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. First-Review Time</div>
+        <div class="kpi-value mono">6.2 min</div>
+        <div class="kpi-sub">Down from 54 min manual baseline (-88%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Human Overrides Logged</div>
+        <div class="kpi-value mono" id="kpi-overrides">0</div>
+        <div class="kpi-sub">100% human-in-the-loop before routing</div>
+      </div>
+    </section>
+
+    <section id="view-staff" class="workspace-view" aria-label="Staff First-Review Workbench">
+      <div class="workbench-grid">
+        <aside class="rail-panel" aria-label="Permit applications queue">
+          <div class="panel-head">
+            <h2 class="panel-title">Permit Intake Queue</h2>
+            <span class="mono-tag">LIVE PILOT</span>
+          </div>
+          <p class="panel-hint">Select an application package to inspect AI completeness findings, 15A NCAC citations, and source excerpts.</p>
+          <div class="app-list" id="staff-app-list" role="listbox" aria-label="Submitted permit applications"></div>
+
+          <div class="audit-box">
+            <div class="audit-head">
+              <h3 class="audit-title">Immutable Audit Log</h3>
+              <span class="mono-tag" id="audit-count">3 events</span>
+            </div>
+            <ul class="audit-list" id="audit-log-list"></ul>
+          </div>
+        </aside>
+
+        <div class="inspector-panel">
+          <div class="app-banner" id="app-banner"></div>
+
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter completeness checks">
+              <button type="button" class="filter-pill active" data-filter="all">All Checks</button>
+              <button type="button" class="filter-pill" data-filter="deficiency">Deficiencies</button>
+              <button type="button" class="filter-pill" data-filter="administrative">Administrative</button>
+              <button type="button" class="filter-pill" data-filter="technical">Technical</button>
+              <button type="button" class="filter-pill" data-filter="citation">15A NCAC Citations</button>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn-secondary" id="btn-route-approve">
+                Approve &amp; Route
+              </button>
+              <button type="button" class="btn-primary" id="btn-deficiency-letter">
+                Draft Deficiency Letter
+              </button>
+            </div>
+          </div>
+
+          <div class="checklist-wrap" id="checklist-container"></div>
+        </div>
+
+        <aside class="evidence-panel" aria-label="Source document evidence viewer">
+          <div class="panel-head">
+            <h2 class="panel-title">Source Evidence &amp; Override</h2>
+            <span class="mono-tag" id="evidence-doc-tag">SELECT CHECK</span>
+          </div>
+          <div id="evidence-body" class="evidence-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-applicant" class="workspace-view hidden" aria-label="Applicant Pre-Submission Compliance Tool">
+      <div class="applicant-layout">
+        <div class="applicant-card">
+          <div class="panel-head">
+            <div>
+              <span class="mono-tag">APPLICANT SELF-SERVICE PORTAL · DRAFT VALIDATION</span>
+              <h2 class="section-heading">Pre-Submission Completeness Checker</h2>
+            </div>
+            <div class="readiness-meter">
+              <div class="readiness-label">Submission Readiness</div>
+              <div class="readiness-score mono" id="applicant-score">40%</div>
+            </div>
+          </div>
+          <p class="section-intro">
+            Catch missing forms, unsigned certifications, outdated 15A NCAC citations, and site-plan discrepancies <strong>before</strong> submitting to NCDEQ — reducing incomplete application returns and review cycle times.
+          </p>
+
+          <div class="applicant-meta-grid">
+            <div class="meta-field">
+              <label for="applicant-program">Permitting Program</label>
+              <select id="applicant-program" class="select-input">
+                <option value="stormwater">Stormwater Management — State Stormwater (15A NCAC 02H .1000)</option>
+                <option value="air">Air Quality — Construction &amp; Operation Permit (15A NCAC 02Q .0300)</option>
+                <option value="erosion">Erosion &amp; Sedimentation Control (15A NCAC 04B .0100)</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <span class="meta-k">Draft Project Name</span>
+              <div class="meta-v" id="applicant-project-name">Neuse River Logistics Park — Phase II</div>
+            </div>
+            <div class="meta-field">
+              <span class="meta-k">Permit-Type Verification</span>
+              <div class="meta-v verified-text" id="applicant-permit-verify">Confirmed: High-Density State Stormwater (SWU-101)</div>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-label="Application completeness progress" id="applicant-progressbar">
+            <div class="progress-fill" id="applicant-progress-fill" style="width: 40%;"></div>
+          </div>
+
+          <div id="applicant-checks" class="applicant-checks"></div>
+
+          <div class="applicant-footer">
+            <p class="privacy-note">
+              <strong>Data Privacy:</strong> Draft validation runs inside NCDEQ's isolated US-Gov cloud boundary. Uploaded engineering plans and financial disclosures are never retained for third-party model training.
+            </p>
+            <button type="button" class="btn-primary" id="btn-applicant-submit">
+              Submit Validated Package to NCDEQ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rules" class="workspace-view hidden" aria-label="NCDEQ 15A NCAC Rule Configuration Studio">
+      <div class="rules-card">
+        <div class="panel-head">
+          <div>
+            <span class="mono-tag">NO-CODE SME GOVERNANCE · ATTACHMENT I REQUIREMENT</span>
+            <h2 class="section-heading">NCDEQ Permitting Rule &amp; Checklist Studio</h2>
+          </div>
+          <span class="badge badge-pass">NCDEQ SME Approval Required Before Publish</span>
+        </div>
+        <p class="section-intro">
+          NCDEQ program administrators can inspect, toggle, and version-control completeness rules across environmental divisions without custom vendor code. Every rule change is staged for SME validation against historical permit test sets prior to production promotion.
+        </p>
+        <div class="rules-table-wrap">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Program</th>
+                <th>15A NCAC Citation</th>
+                <th>Validation Requirement</th>
+                <th>Severity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>DynamicDuo LLC</strong> · Interactive Prototype for NCDEQ RFP 16-101389-000 (Use Case 1: Permit Application Completeness Check)
+      </div>
+      <div class="footer-meta">
+        Synthetic demonstration data · Zero PII · Built to WCAG 2.1 AA &amp; NC Digital Accessibility Standards
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag">STAFF-APPROVED NOTICE OF INCOMPLETE APPLICATION</span>
+          <h2 id="letter-modal-title" class="modal-title">Draft Deficiency Letter</h2>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="letter-modal" aria-label="Close deficiency letter dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Generated strictly from AI findings confirmed by the NCDEQ reviewer (overridden items excluded). Edit as needed before routing through NCDEQ's permit management system.</p>
+        <label for="letter-textarea" class="sr-only">Deficiency letter content</label>
+        <textarea id="letter-textarea" class="letter-textarea" rows="16"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-copy-letter">Copy Letter Text</button>
+        <button type="button" class="btn-primary" id="btn-download-letter">Download .TXT &amp; Log Action</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag">NCDIT SECURITY · NIST AI RMF 1.0 · NC RESPONSIBLE AI</span>
+          <h2 id="privacy-modal-title" class="modal-title">State-Hosted Data Privacy &amp; AI Governance</h2>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="privacy-modal" aria-label="Close privacy dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="gov-grid">
+          <div class="gov-item">
+            <h3>1. State-Hosted Boundary (Sec. 3.2.1)</h3>
+            <p>Deploys inside NCDEQ / NCDIT's US-only Azure Government or AWS GovCloud tenant. State permit records never leave DEQ-controlled VPCs; zero external SaaS storage of Restricted or Confidential data.</p>
+          </div>
+          <div class="gov-item">
+            <h3>2. Zero-Training Guarantee</h3>
+            <p>Contractually and technically enforces zero model training on applicant PII, Confidential Business Information (CBI), financial disclosures, or Internal/Restricted State Data.</p>
+          </div>
+          <div class="gov-item">
+            <h3>3. Mandatory Human-in-the-Loop</h3>
+            <p>AI produces grounded, citation-linked recommendations only. No permit approval, denial, or applicant deficiency notice is sent without explicit NCDEQ staff review and sign-off.</p>
+          </div>
+          <div class="gov-item">
+            <h3>4. Immutable Audit &amp; NIST AI RMF</h3>
+            <p>Every extraction, confidence score, 15A NCAC rule check, and reviewer override is logged with user ID (NCID/SAML 2.0), timestamp, and prompt/rule version for full public-records defensibility.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close-modal="privacy-modal">Close Governance Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
