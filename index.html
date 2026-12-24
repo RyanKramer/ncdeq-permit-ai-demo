@@ -26,7 +26,7 @@
         <span class="trust-sep" aria-hidden="true">|</span>
         <span class="trust-item">NCID / SAML 2.0 SSO</span>
         <span class="trust-sep" aria-hidden="true">|</span>
-        <span class="trust-item">NIST AI RMF 1.0 Audited</span>
+        <span class="trust-item">Illustrative Pilot Prototype · Synthetic Data Only</span>
       </div>
       <button type="button" class="trust-btn" id="open-privacy-modal">
         Inspect Privacy &amp; AI Governance
@@ -57,6 +57,9 @@
         <button type="button" class="mode-btn" data-mode="applicant" aria-pressed="false">
           Applicant Pre-Submission
         </button>
+        <button type="button" class="mode-btn" data-mode="metrics" aria-pressed="false">
+          Pilot Metrics
+        </button>
         <button type="button" class="mode-btn" data-mode="rules" aria-pressed="false">
           15A NCAC Rule Studio
         </button>
@@ -67,21 +70,21 @@
   <main id="main-content" class="main-shell">
     <div id="sr-status" class="sr-only" aria-live="polite"></div>
 
-    <section class="kpi-strip" aria-label="Pilot performance telemetry">
+    <section class="kpi-strip" aria-label="Illustrative pilot performance telemetry">
       <div class="kpi-card">
-        <div class="kpi-label">Active Pilot Queue</div>
-        <div class="kpi-value" id="kpi-queue">3 Applications</div>
-        <div class="kpi-sub">DEMLR · DAQ · Stormwater / Air / E&amp;SC</div>
+        <div class="kpi-label">Active Sample Queue</div>
+        <div class="kpi-value" id="kpi-queue">9 Applications</div>
+        <div class="kpi-sub">6 NCDEQ Programs · 7 Regional Offices</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Admin Check Recall</div>
+        <div class="kpi-label">Illustrative Recall Benchmark</div>
         <div class="kpi-value mono">98.4%</div>
-        <div class="kpi-sub">Target &ge; 95% vs. staff baseline</div>
+        <div class="kpi-sub">Target &ge; 95% vs. manual baseline (demo)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Avg. First-Review Time</div>
         <div class="kpi-value mono">6.2 min</div>
-        <div class="kpi-sub">Down from 54 min manual baseline (-88%)</div>
+        <div class="kpi-sub">Illustrative pilot vs. 54 min baseline (-88%)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Human Overrides Logged</div>
@@ -90,20 +93,57 @@
       </div>
     </section>
 
+    <!-- VIEW 1: STAFF FIRST-REVIEW WORKBENCH -->
     <section id="view-staff" class="workspace-view" aria-label="Staff First-Review Workbench">
       <div class="workbench-grid">
         <aside class="rail-panel" aria-label="Permit applications queue">
           <div class="panel-head">
             <h2 class="panel-title">Permit Intake Queue</h2>
-            <span class="mono-tag">LIVE PILOT</span>
+            <span class="mono-tag" id="queue-count-tag">9 OF 9</span>
           </div>
-          <p class="panel-hint">Select an application package to inspect AI completeness findings, 15A NCAC citations, and source excerpts.</p>
+          <p class="panel-hint">Filter by NCDEQ program, regional office, or status. Select a package to inspect AI completeness findings and 15A NCAC citations.</p>
+
+          <div class="queue-filters">
+            <label for="queue-program-filter" class="sr-only">Filter by NCDEQ Program</label>
+            <select id="queue-program-filter" class="queue-select">
+              <option value="all">All NCDEQ Programs (6)</option>
+              <option value="Stormwater">Stormwater (DEMLR)</option>
+              <option value="Air Quality">Air Quality (DAQ)</option>
+              <option value="Erosion & Sedimentation">Erosion &amp; Sedimentation (DEMLR)</option>
+              <option value="Wastewater / NPDES">Wastewater / NPDES (DWR)</option>
+              <option value="UST">Underground Storage Tanks (DWM)</option>
+              <option value="Dam Safety">Dam Safety (DEMLR)</option>
+            </select>
+            <div class="queue-filter-row">
+              <label for="queue-region-filter" class="sr-only">Filter by Regional Office</label>
+              <select id="queue-region-filter" class="queue-select">
+                <option value="all">All Regions</option>
+                <option value="Raleigh">Raleigh RO</option>
+                <option value="Mooresville">Mooresville RO</option>
+                <option value="Winston-Salem">Winston-Salem RO</option>
+                <option value="Washington">Washington RO</option>
+                <option value="Fayetteville">Fayetteville RO</option>
+                <option value="Asheville">Asheville RO</option>
+                <option value="Wilmington">Wilmington RO</option>
+              </select>
+              <label for="queue-status-filter" class="sr-only">Filter by Status</label>
+              <select id="queue-status-filter" class="queue-select">
+                <option value="all">All Statuses</option>
+                <option value="deficient">Deficient</option>
+                <option value="review">Needs Review</option>
+                <option value="ready">Ready to Route</option>
+              </select>
+            </div>
+            <label for="queue-search" class="sr-only">Search applications</label>
+            <input type="search" id="queue-search" class="queue-search" placeholder="Search permit ID, project, or county..." />
+          </div>
+
           <div class="app-list" id="staff-app-list" role="listbox" aria-label="Submitted permit applications"></div>
 
           <div class="audit-box">
             <div class="audit-head">
               <h3 class="audit-title">Immutable Audit Log</h3>
-              <span class="mono-tag" id="audit-count">3 events</span>
+              <span class="mono-tag" id="audit-count">4 events</span>
             </div>
             <ul class="audit-list" id="audit-log-list"></ul>
           </div>
@@ -143,72 +183,273 @@
       </div>
     </section>
 
+    <!-- VIEW 2: APPLICANT PRE-SUBMISSION STEP-BY-STEP FLOW -->
     <section id="view-applicant" class="workspace-view hidden" aria-label="Applicant Pre-Submission Compliance Tool">
       <div class="applicant-layout">
         <div class="applicant-card">
           <div class="panel-head">
             <div>
-              <span class="mono-tag">APPLICANT SELF-SERVICE PORTAL · DRAFT VALIDATION</span>
+              <span class="mono-tag">APPLICANT SELF-SERVICE PORTAL · STEP-BY-STEP DRAFT VALIDATION</span>
               <h2 class="section-heading">Pre-Submission Completeness Checker</h2>
             </div>
             <div class="readiness-meter">
               <div class="readiness-label">Submission Readiness</div>
-              <div class="readiness-score mono" id="applicant-score">40%</div>
-            </div>
-          </div>
-          <p class="section-intro">
-            Catch missing forms, unsigned certifications, outdated 15A NCAC citations, and site-plan discrepancies <strong>before</strong> submitting to NCDEQ — reducing incomplete application returns and review cycle times.
-          </p>
-
-          <div class="applicant-meta-grid">
-            <div class="meta-field">
-              <label for="applicant-program">Permitting Program</label>
-              <select id="applicant-program" class="select-input">
-                <option value="stormwater">Stormwater Management — State Stormwater (15A NCAC 02H .1000)</option>
-                <option value="air">Air Quality — Construction &amp; Operation Permit (15A NCAC 02Q .0300)</option>
-                <option value="erosion">Erosion &amp; Sedimentation Control (15A NCAC 04B .0100)</option>
-              </select>
-            </div>
-            <div class="meta-field">
-              <span class="meta-k">Draft Project Name</span>
-              <div class="meta-v" id="applicant-project-name">Neuse River Logistics Park — Phase II</div>
-            </div>
-            <div class="meta-field">
-              <span class="meta-k">Permit-Type Verification</span>
-              <div class="meta-v verified-text" id="applicant-permit-verify">Confirmed: High-Density State Stormwater (SWU-101)</div>
+              <div class="readiness-score mono" id="applicant-score">0%</div>
             </div>
           </div>
 
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-label="Application completeness progress" id="applicant-progressbar">
-            <div class="progress-fill" id="applicant-progress-fill" style="width: 40%;"></div>
+          <ol class="stepper" id="applicant-stepper" aria-label="Pre-submission steps">
+            <li class="step-item active" data-step="1">
+              <button type="button" class="step-btn" data-goto-step="1">
+                <span class="step-num">1</span>
+                <span class="step-label">Permit &amp; Project</span>
+              </button>
+            </li>
+            <li class="step-item" data-step="2">
+              <button type="button" class="step-btn" data-goto-step="2">
+                <span class="step-num">2</span>
+                <span class="step-label">Upload Documents</span>
+              </button>
+            </li>
+            <li class="step-item" data-step="3">
+              <button type="button" class="step-btn" data-goto-step="3">
+                <span class="step-num">3</span>
+                <span class="step-label">AI Check &amp; Fix Loop</span>
+              </button>
+            </li>
+            <li class="step-item" data-step="4">
+              <button type="button" class="step-btn" data-goto-step="4">
+                <span class="step-num">4</span>
+                <span class="step-label">Submit Package</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Application completeness progress" id="applicant-progressbar">
+            <div class="progress-fill" id="applicant-progress-fill" style="width: 0%;"></div>
           </div>
 
-          <div id="applicant-checks" class="applicant-checks"></div>
-
-          <div class="applicant-footer">
-            <p class="privacy-note">
-              <strong>Data Privacy:</strong> Draft validation runs inside NCDEQ's isolated US-Gov cloud boundary. Uploaded engineering plans and financial disclosures are never retained for third-party model training.
+          <!-- Step 1 -->
+          <div class="wizard-pane" id="wizard-step-1">
+            <p class="section-intro">
+              Select your NCDEQ permitting program and confirm project details. PermitCheck AI loads the exact 15A NCAC completeness checklist before you upload plans.
             </p>
-            <button type="button" class="btn-primary" id="btn-applicant-submit">
-              Submit Validated Package to NCDEQ
-            </button>
+            <div class="applicant-meta-grid">
+              <div class="meta-field">
+                <label for="applicant-program">Permitting Program</label>
+                <select id="applicant-program" class="select-input">
+                  <option value="stormwater">Stormwater Management — State Stormwater (15A NCAC 02H .1000)</option>
+                  <option value="air">Air Quality — Construction &amp; Operation (15A NCAC 02Q .0300)</option>
+                  <option value="erosion">Erosion &amp; Sedimentation Control (15A NCAC 04B .0100)</option>
+                  <option value="npdes">Wastewater / NPDES Discharge (15A NCAC 02H .0100)</option>
+                  <option value="ust">Underground Storage Tanks — UST Upgrade (15A NCAC 02N .0900)</option>
+                  <option value="dam">Dam Safety — Repair / Alteration (15A NCAC 02K .0200)</option>
+                </select>
+              </div>
+              <div class="meta-field">
+                <label for="applicant-project-input">Draft Project Name</label>
+                <input type="text" id="applicant-project-input" class="select-input" value="Neuse River Logistics Park — Phase II" />
+              </div>
+              <div class="meta-field">
+                <label for="applicant-county-input">County &amp; Regional Office</label>
+                <input type="text" id="applicant-county-input" class="select-input" value="Wake County · Raleigh RO" />
+              </div>
+            </div>
+            <div class="permit-verify-banner" id="applicant-permit-verify"></div>
+            <div class="wizard-actions">
+              <span class="privacy-note">US-Gov Cloud isolated session · Zero retention for model training</span>
+              <button type="button" class="btn-primary" id="btn-step1-next">Continue to Document Upload &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="wizard-pane hidden" id="wizard-step-2">
+            <div class="step-subhead">
+              <div>
+                <h3 class="sub-heading">Required Document Package</h3>
+                <p class="section-intro compact">Attach your PDFs, CAD site plans, and signed forms (or simulate sample files below) before running the automated 15A NCAC completeness scan.</p>
+              </div>
+              <div class="step-quick-actions">
+                <button type="button" class="btn-secondary" id="btn-upload-partial">Load Sample Draft (With Gaps)</button>
+                <button type="button" class="btn-secondary" id="btn-upload-all">Attach All Required Docs</button>
+              </div>
+            </div>
+            <div id="applicant-upload-list" class="applicant-checks"></div>
+            <div class="wizard-actions">
+              <button type="button" class="btn-secondary" data-goto-step="1">&larr; Back</button>
+              <button type="button" class="btn-primary" id="btn-run-check">Run Automated Completeness Check &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="wizard-pane hidden" id="wizard-step-3">
+            <div class="step-subhead">
+              <div>
+                <h3 class="sub-heading">Automated Completeness Findings &amp; Re-Check Loop</h3>
+                <p class="section-intro compact" id="recheck-summary">Resolve flagged deficiencies below with replacement uploads, then click Re-Check Package to verify 100% readiness.</p>
+              </div>
+              <div class="step-quick-actions">
+                <button type="button" class="btn-secondary" id="btn-recheck-package">Re-Run Completeness Check</button>
+              </div>
+            </div>
+            <div id="applicant-checks" class="applicant-checks"></div>
+            <div class="wizard-actions">
+              <button type="button" class="btn-secondary" data-goto-step="2">&larr; Back to Uploads</button>
+              <button type="button" class="btn-primary" id="btn-step3-next">Proceed to Final Submission &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="wizard-pane hidden" id="wizard-step-4">
+            <div id="applicant-confirm-box" class="confirm-box"></div>
+            <div class="wizard-actions">
+              <button type="button" class="btn-secondary" data-goto-step="3">&larr; Back to Findings</button>
+              <div class="action-group">
+                <button type="button" class="btn-secondary" id="btn-reset-applicant">Start Another Draft</button>
+                <button type="button" class="btn-primary" id="btn-applicant-submit">Submit Validated Package to Staff Queue</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- VIEW 3: BASELINE VS PILOT METRICS -->
+    <section id="view-metrics" class="workspace-view hidden" aria-label="Baseline vs Pilot Evaluation Metrics">
+      <div class="metrics-card">
+        <div class="panel-head">
+          <div>
+            <span class="mono-tag">RFP SECTION 3.4 EVALUATION TELEMETRY · ILLUSTRATIVE PILOT BENCHMARK</span>
+            <h2 class="section-heading">Baseline vs. Pilot Performance Comparison</h2>
+          </div>
+          <span class="badge badge-warn">Illustrative Synthetic Benchmark — Not Live Agency Data</span>
+        </div>
+        <p class="section-intro">
+          Tracks the exact evaluation KPIs requested in NCDEQ RFP 16-101389-000: manual baseline vs. AI-assisted first-review cycle time, administrative completeness recall against the <strong>95.0% minimum target</strong>, and human reviewer override rates.
+        </p>
+
+        <div class="metrics-summary-grid">
+          <div class="metric-tile">
+            <div class="metric-k">First-Review Cycle Time</div>
+            <div class="metric-pair">
+              <div><span class="metric-sub">Manual Baseline</span><strong class="mono metric-old">54.0 min</strong></div>
+              <div class="metric-arrow">&rarr;</div>
+              <div><span class="metric-sub">Pilot AI-Assisted</span><strong class="mono metric-new">6.2 min</strong></div>
+            </div>
+            <div class="metric-foot">88.5% faster initial completeness triage (illustrative)</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-k">Admin Completeness Recall</div>
+            <div class="metric-pair">
+              <div><span class="metric-sub">RFP Target</span><strong class="mono metric-old">&ge; 95.0%</strong></div>
+              <div class="metric-arrow">&rarr;</div>
+              <div><span class="metric-sub">Pilot Benchmark</span><strong class="mono metric-new">98.4%</strong></div>
+            </div>
+            <div class="metric-foot">+3.4 pts above 95% threshold across 6 programs</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-k">Reviewer Override Rate</div>
+            <div class="metric-pair">
+              <div><span class="metric-sub">Benchmark Rate</span><strong class="mono metric-old">4.1%</strong></div>
+              <div class="metric-arrow">|</div>
+              <div><span class="metric-sub">This Session</span><strong class="mono metric-new" id="metrics-session-overrides">0 logged</strong></div>
+            </div>
+            <div class="metric-foot">100% of overrides feed SME rule calibration</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-k">Incomplete Return Rate</div>
+            <div class="metric-pair">
+              <div><span class="metric-sub">Pre-Pilot Baseline</span><strong class="mono metric-old">38.0%</strong></div>
+              <div class="metric-arrow">&rarr;</div>
+              <div><span class="metric-sub">With Pre-Check</span><strong class="mono metric-new">11.0%</strong></div>
+            </div>
+            <div class="metric-foot">Projected reduction via Applicant Pre-Submission</div>
+          </div>
+        </div>
+
+        <div class="metrics-split">
+          <div class="metrics-panel">
+            <div class="panel-head">
+              <h3 class="sub-heading">Recall vs. 95% RFP Target by Program</h3>
+              <span class="mono-tag">ILLUSTRATIVE BENCHMARK</span>
+            </div>
+            <div id="recall-bars" class="bar-chart-list"></div>
+          </div>
+
+          <div class="metrics-panel">
+            <div class="panel-head">
+              <h3 class="sub-heading">Review Time: Baseline vs. Pilot (Minutes)</h3>
+              <span class="mono-tag">CYCLE TIME</span>
+            </div>
+            <div id="time-bars" class="bar-chart-list"></div>
+          </div>
+        </div>
+
+        <div class="metrics-table-section">
+          <div class="panel-head">
+            <h3 class="sub-heading">Program-by-Program Baseline vs. Pilot Scorecard</h3>
+            <label for="metrics-program-filter" class="sr-only">Filter scorecard by program</label>
+            <select id="metrics-program-filter" class="queue-select compact-select">
+              <option value="all">All 6 Programs</option>
+              <option value="Stormwater">Stormwater</option>
+              <option value="Air Quality">Air Quality</option>
+              <option value="Erosion & Sedimentation">Erosion &amp; Sedimentation</option>
+              <option value="Wastewater / NPDES">Wastewater / NPDES</option>
+              <option value="UST">UST</option>
+              <option value="Dam Safety">Dam Safety</option>
+            </select>
+          </div>
+          <div class="rules-table-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>NCDEQ Program</th>
+                  <th>Division</th>
+                  <th>Manual Baseline (min)</th>
+                  <th>Pilot Time (min)</th>
+                  <th>Recall vs. 95% Target</th>
+                  <th>Override Rate</th>
+                  <th>Queue Apps</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 15A NCAC RULE STUDIO + RULE-CHANGE SANDBOX -->
     <section id="view-rules" class="workspace-view hidden" aria-label="NCDEQ 15A NCAC Rule Configuration Studio">
       <div class="rules-card">
         <div class="panel-head">
           <div>
-            <span class="mono-tag">NO-CODE SME GOVERNANCE · ATTACHMENT I REQUIREMENT</span>
+            <span class="mono-tag">NO-CODE SME GOVERNANCE · RULE-CHANGE VALIDATION SANDBOX</span>
             <h2 class="section-heading">NCDEQ Permitting Rule &amp; Checklist Studio</h2>
           </div>
-          <span class="badge badge-pass">NCDEQ SME Approval Required Before Publish</span>
+          <div class="action-group">
+            <button type="button" class="btn-secondary" id="btn-reset-rules">Reset Sandbox Rules</button>
+            <button type="button" class="btn-primary" id="btn-stage-rules">Stage Changes for SME Approval</button>
+          </div>
         </div>
         <p class="section-intro">
-          NCDEQ program administrators can inspect, toggle, and version-control completeness rules across environmental divisions without custom vendor code. Every rule change is staged for SME validation against historical permit test sets prior to production promotion.
+          Toggle any 15A NCAC completeness rule on/off or change its severity below to simulate impact on the live 9-application pilot queue before promoting changes to production.
         </p>
+
+        <div class="sandbox-banner" id="sandbox-impact-panel" aria-live="polite">
+          <div class="sandbox-head">
+            <div>
+              <span class="mono-tag">LIVE QUEUE IMPACT SIMULATOR</span>
+              <h3 class="sub-heading" id="sandbox-summary-title">No unapplied rule changes yet — toggle a rule or adjust severity below to test queue impact.</h3>
+            </div>
+            <span class="badge badge-pass" id="sandbox-affected-badge">0 Applications Changed</span>
+          </div>
+          <div id="sandbox-diff-list" class="sandbox-diff-list"></div>
+        </div>
+
         <div class="rules-table-wrap">
           <table class="rules-table">
             <thead>
@@ -217,8 +458,8 @@
                 <th>Program</th>
                 <th>15A NCAC Citation</th>
                 <th>Validation Requirement</th>
-                <th>Severity</th>
-                <th>Status</th>
+                <th>Severity (Editable)</th>
+                <th>Rule Status</th>
               </tr>
             </thead>
             <tbody id="rules-tbody"></tbody>
@@ -234,32 +475,48 @@
         <strong>DynamicDuo LLC</strong> · Interactive Prototype for NCDEQ RFP 16-101389-000 (Use Case 1: Permit Application Completeness Check)
       </div>
       <div class="footer-meta">
-        Synthetic demonstration data · Zero PII · Built to WCAG 2.1 AA &amp; NC Digital Accessibility Standards
+        Synthetic demonstration data &amp; illustrative pilot benchmarks · Zero PII · Built to WCAG 2.1 AA
       </div>
     </div>
   </footer>
 
+  <!-- EDITABLE DEFICIENCY LETTER MODAL -->
   <div class="modal-backdrop hidden" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
-    <div class="modal-card">
+    <div class="modal-card modal-wide">
       <div class="modal-head">
         <div>
           <span class="mono-tag">STAFF-APPROVED NOTICE OF INCOMPLETE APPLICATION</span>
-          <h2 id="letter-modal-title" class="modal-title">Draft Deficiency Letter</h2>
+          <h2 id="letter-modal-title" class="modal-title">Editable Deficiency Letter Preview</h2>
         </div>
         <button type="button" class="icon-close" data-close-modal="letter-modal" aria-label="Close deficiency letter dialog">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-hint">Generated strictly from AI findings confirmed by the NCDEQ reviewer (overridden items excluded). Edit as needed before routing through NCDEQ's permit management system.</p>
-        <label for="letter-textarea" class="sr-only">Deficiency letter content</label>
-        <textarea id="letter-textarea" class="letter-textarea" rows="16"></textarea>
+        <div class="letter-meta-row">
+          <div class="meta-field">
+            <label for="letter-recipient">Applicant / Consultant Contact</label>
+            <input type="text" id="letter-recipient" class="select-input" />
+          </div>
+          <div class="meta-field">
+            <label for="letter-deadline">Statutory Response Deadline</label>
+            <input type="text" id="letter-deadline" class="select-input" value="30 calendar days from notice date" />
+          </div>
+        </div>
+        <div class="letter-toggles-wrap">
+          <div class="meta-k">Include Flagged Deficiencies (uncheck to exclude from notice):</div>
+          <div id="letter-item-toggles" class="letter-item-toggles"></div>
+        </div>
+        <label for="letter-textarea" class="meta-k">Formal Notice Body (Editable)</label>
+        <textarea id="letter-textarea" class="letter-textarea" rows="15"></textarea>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-secondary" id="btn-copy-letter">Copy Letter Text</button>
-        <button type="button" class="btn-primary" id="btn-download-letter">Download .TXT &amp; Log Action</button>
+        <button type="button" class="btn-secondary" id="btn-download-letter">Download .TXT</button>
+        <button type="button" class="btn-primary" id="btn-issue-letter">Log &amp; Mark Deficiency Issued</button>
       </div>
     </div>
   </div>
 
+  <!-- PRIVACY & GOVERNANCE MODAL -->
   <div class="modal-backdrop hidden" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
     <div class="modal-card">
       <div class="modal-head">
