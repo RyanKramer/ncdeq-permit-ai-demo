@@ -777,3 +777,6 @@ button, [role="tab"], .filter-pill, .chip { min-height: 28px; }
   .site-header .brand-sub, .site-header .header-meta, .site-header .mode-switcher { display: none !important; }
   .site-header .brand-title { font-size: 0.92rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* cls-fix-ncdeq */
+.workbench-grid { min-height: 620px; } .evidence-panel, .inspector-panel { min-height: 480px; } .stats-bar, .kpi-strip, .mode-banner { min-height: 48px; }
